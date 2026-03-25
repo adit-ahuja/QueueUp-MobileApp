@@ -1,0 +1,10 @@
+node_modules/
+.gradle/
+.idea/
+*.keystore
+!debug.keystore
+android/.gradle/
+android/app/build/
+build/
+*.log
+.env

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueueUp — Organiser Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lav50:#F5F3FF;--lav100:#EDE9FE;--lav200:#DDD6FE;--lav300:#C4B5FD;
+  --lav400:#A78BFA;--lav500:#8B5CF6;--lav600:#7C3AED;--lav700:#6D28D9;--lav800:#5B21B6;
+  --green:#10B981;--green-light:#D1FAE5;--green-dark:#065F46;
+  --orange:#F59E0B;--orange-light:#FEF3C7;--orange-dark:#92400E;
+  --red:#EF4444;--red-light:#FEE2E2;--red-dark:#991B1B;
+  --gray50:#FAFAFA;--gray100:#F1EFFD;--gray200:#E4E1F8;--gray400:#9CA3AF;--gray700:#374151;
+  --text:#1C1B2E;--muted:#6B7280;--white:#FFFFFF;
+  --shadow:0 4px 20px rgba(109,40,217,0.08);
+  --shadow-lg:0 8px 32px rgba(109,40,217,0.16);
+  --sidebar-w:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--gray100);color:var(--text);min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--lav800);height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.1);}
+.sidebar-logo-name{font-family:'DM Serif Display',serif;font-size:22px;color:white;letter-spacing:-0.3px;}
+.sidebar-logo-sub{font-size:11px;color:rgba(255,255,255,0.45);margin-top:3px;letter-spacing:0.3px;}
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:10px;cursor:pointer;transition:background 0.15s;color:rgba(255,255,255,0.65);font-size:13.5px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.nav-item:hover{background:rgba(255,255,255,0.1);color:white;}
+.nav-item.active{background:rgba(255,255,255,0.18);color:white;}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:20px;min-width:18px;text-align:center;}
+.sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.1);}
+.sidebar-user{display:flex;align-items:center;gap:10px;}
+.sidebar-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.sidebar-user-name{font-size:13px;font-weight:600;color:white;}
+.sidebar-user-role{font-size:11px;color:rgba(255,255,255,0.45);}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:white;border-bottom:1px solid var(--gray200);padding:14px 26px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:17px;font-weight:700;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.content{padding:24px;flex:1;}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:white;border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--lav100);opacity:0.5;}
+.stat-card-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;}
+.stat-card-value{font-size:26px;font-weight:800;color:var(--lav700);line-height:1;}
+.stat-card-sub{font-size:12px;color:var(--muted);margin-top:5px;}
+.stat-card.green .stat-card-value{color:var(--green);}
+.stat-card.green::after{background:var(--green-light);}
+.stat-card.orange .stat-card-value{color:var(--orange);}
+.stat-card.orange::after{background:var(--orange-light);}
+.stat-card.red .stat-card-value{color:var(--red);}
+.stat-card.red::after{background:var(--red-light);}
+
+/* ── GRID ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:22px;}
+.card{background:white;border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+.card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--gray200);}
+td{padding:11px 12px;border-bottom:1px solid var(--gray100);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--lav50);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.badge-green{background:var(--green-light);color:var(--green-dark);}
+.badge-orange{background:var(--orange-light);color:var(--orange-dark);}
+.badge-lav{background:var(--lav100);color:var(--lav700);}
+.badge-red{background:var(--red-light);color:var(--red-dark);}
+.badge-gray{background:var(--gray200);color:var(--gray700);}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--lav700),var(--lav500));color:white;box-shadow:0 2px 8px rgba(124,58,237,0.3);}
+.btn-primary:hover{opacity:0.88;box-shadow:0 4px 12px rgba(124,58,237,0.4);}
+.btn-outline{background:white;color:var(--lav600);border:1.5px solid var(--lav200);}
+.btn-outline:hover{background:var(--lav50);}
+.btn-danger{background:var(--red-light);color:var(--red-dark);border:1.5px solid #FECACA;}
+.btn-danger:hover{background:#FEE2E2;}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px;}
+.btn-icon{padding:6px 8px;border-radius:7px;}
+
+/* ── FORM ── */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;display:block;}
+.form-input{width:100%;border:1.5px solid var(--gray200);border-radius:9px;padding:9px 13px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text);outline:none;transition:border-color 0.2s;background:white;}
+.form-input:focus{border-color:var(--lav400);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ── LIVE DOT ── */
+.live-dot{display:inline-flex;align-items:center;gap:5px;background:var(--green-light);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:var(--green-dark);}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse-anim 1.5s infinite;}
+@keyframes pulse-anim{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,10,40,0.55);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-overlay.open{display:flex;animation:fade-in 0.18s ease;}
+@keyframes fade-in{from{opacity:0;}to{opacity:1;}}
+.modal{background:white;border-radius:18px;padding:26px;width:500px;max-width:95vw;box-shadow:var(--shadow-lg);animation:slide-up 0.2s ease;}
+@keyframes slide-up{from{transform:translateY(12px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--text);}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--gray200);}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--lav50);padding:3px;border-radius:10px;margin-bottom:18px;}
+.tab{flex:1;padding:7px 10px;border-radius:7px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.tab.active{background:white;color:var(--lav700);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,0.07);}
+
+/* ── BAR CHART ── */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;padding:0 2px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar-fill{width:100%;border-radius:5px 5px 0 0;background:var(--lav200);transition:height 0.6s cubic-bezier(.34,1.56,.64,1);}
+.bar-fill.peak{background:linear-gradient(180deg,var(--lav500),var(--lav700));}
+.bar-fill.today{background:linear-gradient(180deg,var(--lav400),var(--lav800));}
+.bar-label{font-size:11px;color:var(--muted);}
+.bar-val{font-size:10px;font-weight:600;color:var(--muted);}
+
+/* ── FRAUD ALERT PANEL ── */
+.fraud-panel{background:white;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.fraud-panel-header{padding:16px 20px;border-bottom:1px solid var(--gray100);display:flex;justify-content:space-between;align-items:center;}
+.fraud-panel-title{font-size:14px;font-weight:700;color:var(--text);}
+.fraud-empty{padding:32px 20px;text-align:center;}
+.fraud-empty-icon{font-size:36px;margin-bottom:10px;}
+.fraud-empty-text{font-size:14px;font-weight:600;color:var(--green-dark);}
+.fraud-empty-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.fraud-item{padding:14px 20px;border-bottom:1px solid var(--gray100);display:flex;align-items:flex-start;gap:14px;}
+.fraud-item:last-child{border-bottom:none;}
+.fraud-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.fraud-icon.warn{background:var(--orange-light);}
+.fraud-icon.danger{background:var(--red-light);}
+.fraud-info{flex:1;min-width:0;}
+.fraud-title{font-size:13px;font-weight:600;color:var(--text);}
+.fraud-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.fraud-time{font-size:11px;color:var(--muted);margin-top:3px;}
+.fraud-actions{display:flex;gap:6px;align-items:center;}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── ACTION ROW ── */
+.action-row{display:flex;gap:6px;align-items:center;}
+
+/* ── TAG ── */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-name">🛒 QueueUp</div>
+    <div class="sidebar-logo-sub">ORGANISER DASHBOARD</div>
+  </div>
+  <div class="sidebar-nav">
+    <button class="nav-item active" onclick="showTab('overview',this)"><span class="nav-icon">📊</span> Overview</button>
+    <button class="nav-item" onclick="showTab('events',this)"><span class="nav-icon">🎪</span> Events</button>
+    <button class="nav-item" onclick="showTab('stalls',this)"><span class="nav-icon">🏪</span> Stalls</button>
+    <button class="nav-item" onclick="showTab('orders',this)"><span class="nav-icon">📋</span> Live Orders</button>
+    <button class="nav-item" onclick="showTab('analytics',this)"><span class="nav-icon">📈</span> Analytics</button>
+    <button class="nav-item" id="fraud-nav-item" onclick="showTab('fraud',this)">
+      <span class="nav-icon">🛡️</span> Fraud Alerts
+      <span class="nav-badge" id="fraud-nav-count">2</span>
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">👤</div>
+      <div>
+        <div class="sidebar-user-name">Aanya (PM)</div>
+        <div class="sidebar-user-role">Project Lead</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Overview</div>
+    <div class="topbar-right">
+      <div class="live-dot"><div class="pulse"></div> Live</div>
+      <button class="btn btn-primary" onclick="openCreateEvent()">+ Create Event</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div id="tab-overview">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Active Events</div>
+          <div class="stat-card-value" id="stat-events">3</div>
+          <div class="stat-card-sub">Pune, COEP, Koregaon</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-card-label">Live Orders</div>
+          <div class="stat-card-value" id="live-order-count">47</div>
+          <div class="stat-card-sub">Across all events</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Total Revenue Today</div>
+          <div class="stat-card-value">₹38,240</div>
+          <div class="stat-card-sub">+12% vs yesterday</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-card-label">Fraud Alerts</div>
+          <div class="stat-card-value" id="stat-fraud-count">2</div>
+          <div class="stat-card-sub"><a href="#" onclick="showTab('fraud',document.querySelector('[onclick*=fraud]'));return false;" style="color:var(--red);font-weight:600;">View alerts →</a></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📍 Orders by Event <span class="live-dot" style="font-size:11px;padding:3px 8px;"><div class="pulse"></div> Live</span></div>
+          <table>
+            <thead><tr><th>Event</th><th>Active</th><th>Done</th><th>Revenue</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Pune Food Carnival</td><td>22</td><td>38</td><td>₹18,420</td><td><span class="badge badge-green">LIVE</span></td></tr>
+              <tr><td>COEP Tech Fest</td><td>15</td><td>24</td><td>₹11,800</td><td><span class="badge badge-green">LIVE</span></td></tr>
+              <tr><td>Art & Eat Market</td><td>10</td><td>19</td><td>₹8,020</td><td><span class="badge badge-green">LIVE</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">⏱ Order Volume Today</div>
+          <div class="bar-chart" style="height:110px;">
+            <div class="bar-col"><div class="bar-val">18</div><div class="bar-fill" style="height:33px;"></div><div class="bar-label">11A</div></div>
+            <div class="bar-col"><div class="bar-val">31</div><div class="bar-fill" style="height:57px;"></div><div class="bar-label">12P</div></div>
+            <div class="bar-col"><div class="bar-val">44</div><div class="bar-fill peak" style="height:80px;"></div><div class="bar-label">1P</div></div>
+            <div class="bar-col"><div class="bar-val">52</div><div class="bar-fill peak" style="height:95px;"></div><div class="bar-label">2P</div></div>
+            <div class="bar-col"><div class="bar-val">38</div><div class="bar-fill" style="height:69px;"></div><div class="bar-label">3P</div></div>
+            <div class="bar-col"><div class="bar-val">25</div><div class="bar-fill" style="height:45px;"></div><div class="bar-label">4P</div></div>
+            <div class="bar-col"><div class="bar-val">14</div><div class="bar-fill" style="height:25px;"></div><div class="bar-label">5P</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px;">🔥 Peak: 2PM – 3PM · 52 orders</div>
+        </div>
+      </div>
+
+      <!-- Fraud summary strip in overview -->
+      <div class="card" style="margin-bottom:22px;border-left:4px solid var(--red);padding:16px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="font-size:28px;">🛡️</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text);">2 Fraud Alerts Detected</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">Ghost Order pattern mismatch on QU-2831 · Suspicious repeat attempt on QU-2819</div>
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="showTab('fraud', document.querySelectorAll('.nav-item')[5])">Review Alerts →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 Top Performing Stalls Today</div>
+        <table>
+          <thead><tr><th>Rank</th><th>Stall</th><th>Event</th><th>Orders</th><th>Revenue</th><th>Avg Trust</th><th>Fraud</th></tr></thead>
+          <tbody>
+            <tr><td>🥇</td><td><strong>Spice Route</strong></td><td>Pune Carnival</td><td>38</td><td>₹6,840</td><td><span class="badge badge-green">91</span></td><td><span class="badge badge-green">0</span></td></tr>
+            <tr><td>🥈</td><td><strong>Burger Bros</strong></td><td>COEP Fest</td><td>29</td><td>₹5,220</td><td><span class="badge badge-green">87</span></td><td><span class="badge badge-green">0</span></td></tr>
+            <tr><td>🥉</td><td><strong>Sweet Spot</strong></td><td>Pune Carnival</td><td>24</td><td>₹3,360</td><td><span class="badge badge-green">94</span></td><td><span class="badge badge-green">0</span></td></tr>
+            <tr><td>4</td><td>Wok & Roll</td><td>Art Market</td><td>19</td><td>₹2,850</td><td><span class="badge badge-lav">82</span></td><td><span class="badge badge-orange">1</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── EVENTS TAB ── -->
+    <div id="tab-events" style="display:none;">
+      <div class="section-header">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);" id="events-count-label">3 active · 1 upcoming</div>
+        <button class="btn btn-primary" onclick="openCreateEvent()">+ Create Event</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Event Name</th><th>Date</th><th>Venue</th><th>Stalls</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="events-table-body">
+            <tr data-id="ev1">
+              <td><strong>Pune Food Carnival</strong></td><td>Today · Mar 16</td><td>Baner Ground</td><td>24</td>
+              <td><span class="badge badge-green">LIVE</span></td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="showTab('stalls',document.querySelectorAll('.nav-item')[2])">Manage Stalls</button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="archiveEvent('ev1',this)" title="Archive">🗄️</button>
+              </td>
+            </tr>
+            <tr data-id="ev2">
+              <td><strong>COEP Tech Fest</strong></td><td>Today · Mar 16</td><td>COEP Campus</td><td>16</td>
+              <td><span class="badge badge-green">LIVE</span></td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="showTab('stalls',document.querySelectorAll('.nav-item')[2])">Manage Stalls</button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="archiveEvent('ev2',this)" title="Archive">🗄️</button>
+              </td>
+            </tr>
+            <tr data-id="ev3">
+              <td><strong>Art &amp; Eat Market</strong></td><td>Today · Mar 16</td><td>Koregaon Park</td><td>12</td>
+              <td><span class="badge badge-green">LIVE</span></td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="showTab('stalls',document.querySelectorAll('.nav-item')[2])">Manage Stalls</button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="archiveEvent('ev3',this)" title="Archive">🗄️</button>
+              </td>
+            </tr>
+            <tr data-id="ev4">
+              <td><strong>Deccan Food Fiesta</strong></td><td>Mar 22</td><td>FC Road</td><td>0</td>
+              <td><span class="badge badge-lav">UPCOMING</span></td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm">Setup Stalls</button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="archiveEvent('ev4',this)" title="Archive">🗄️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── STALLS TAB ── -->
+    <div id="tab-stalls" style="display:none;">
+      <div class="section-header">
+        <select class="form-input" style="width:220px;padding:8px 12px;" id="stalls-event-filter">
+          <option>Pune Food Carnival</option><option>COEP Tech Fest</option><option>Art &amp; Eat Market</option>
+        </select>
+        <button class="btn btn-primary" onclick="openAddStall()">+ Add Stall</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Stall #</th><th>Name</th><th>Owner</th><th>Category</th><th>Status</th><th>Orders</th><th>Revenue</th><th>Actions</th></tr></thead>
+          <tbody id="stalls-table-body">
+            <tr data-stall-id="s3">
+              <td>#3</td><td><strong>Sweet Spot</strong></td><td>Meera K.</td><td>Desserts</td>
+              <td><span class="badge badge-green">OPEN</span></td><td>24</td><td>₹3,360</td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="openEditStall({id:'s3',num:'3',name:'Sweet Spot',owner:'Meera K.',phone:'+91 98001 11111',cat:'Desserts'})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStall('s3',this)">Remove</button>
+              </td>
+            </tr>
+            <tr data-stall-id="s7">
+              <td>#7</td><td><strong>Burger Bros</strong></td><td>Rahul S.</td><td>Fast Food</td>
+              <td><span class="badge badge-green">OPEN</span></td><td>18</td><td>₹3,240</td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="openEditStall({id:'s7',num:'7',name:'Burger Bros',owner:'Rahul S.',phone:'+91 98002 22222',cat:'Fast Food'})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStall('s7',this)">Remove</button>
+              </td>
+            </tr>
+            <tr data-stall-id="s12">
+              <td>#12</td><td><strong>Spice Route</strong></td><td>Anjali M.</td><td>North Indian</td>
+              <td><span class="badge badge-green">OPEN</span></td><td>38</td><td>₹6,840</td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="openEditStall({id:'s12',num:'12',name:'Spice Route',owner:'Anjali M.',phone:'+91 98003 33333',cat:'North Indian'})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStall('s12',this)">Remove</button>
+              </td>
+            </tr>
+            <tr data-stall-id="s18">
+              <td>#18</td><td><strong>Wok &amp; Roll</strong></td><td>Kevin D.</td><td>Chinese</td>
+              <td><span class="badge badge-orange">BUSY</span></td><td>11</td><td>₹1,980</td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="openEditStall({id:'s18',num:'18',name:'Wok & Roll',owner:'Kevin D.',phone:'+91 98004 44444',cat:'Chinese'})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStall('s18',this)">Remove</button>
+              </td>
+            </tr>
+            <tr data-stall-id="s21">
+              <td>#21</td><td><strong>Chai Corner</strong></td><td>Sunita R.</td><td>Beverages</td>
+              <td><span class="badge badge-lav">SETUP</span></td><td>0</td><td>₹0</td>
+              <td class="action-row">
+                <button class="btn btn-outline btn-sm" onclick="openEditStall({id:'s21',num:'21',name:'Chai Corner',owner:'Sunita R.',phone:'+91 98005 55555',cat:'Beverages'})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStall('s21',this)">Remove</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── LIVE ORDERS TAB ── -->
+    <div id="tab-orders" style="display:none;">
+      <div class="tabs">
+        <button class="tab active" onclick="filterOrders(this,'all')">All Orders</button>
+        <button class="tab" onclick="filterOrders(this,'new')">🔴 New</button>
+        <button class="tab" onclick="filterOrders(this,'preparing')">🟡 Preparing</button>
+        <button class="tab" onclick="filterOrders(this,'ready')">🟢 Ready</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Stall</th><th>Items</th><th>Total</th><th>Trust</th><th>Status</th><th>Fraud</th></tr></thead>
+          <tbody id="orders-table-body">
+            <tr data-status="new"><td>#QU-2847</td><td>Riya S.</td><td>Spice Route</td><td>Biryani, Paneer</td><td>₹338</td><td><span class="badge badge-green">92</span></td><td><span class="badge badge-orange">NEW</span></td><td><span class="badge badge-green">Clear</span></td></tr>
+            <tr data-status="preparing"><td>#QU-2843</td><td>Arjun M.</td><td>Burger Bros</td><td>Burger × 2, Fries</td><td>₹420</td><td><span class="badge badge-green">88</span></td><td><span class="badge badge-lav">PREPARING</span></td><td><span class="badge badge-green">Clear</span></td></tr>
+            <tr data-status="ready"><td>#QU-2839</td><td>Priya K.</td><td>Spice Route</td><td>Veg Biryani</td><td>₹140</td><td><span class="badge badge-green">95</span></td><td><span class="badge badge-green">READY</span></td><td><span class="badge badge-green">Clear</span></td></tr>
+            <tr data-status="preparing"><td>#QU-2835</td><td>Kiran V.</td><td>Sweet Spot</td><td>Brownie × 2</td><td>₹180</td><td><span class="badge badge-lav">80</span></td><td><span class="badge badge-lav">PREPARING</span></td><td><span class="badge badge-green">Clear</span></td></tr>
+            <tr data-status="new" style="background:#FFF8F8;"><td>#QU-2831</td><td>Sam T.</td><td>Wok &amp; Roll</td><td>Noodles, Spring Rolls</td><td>₹260</td><td><span class="badge badge-orange">61</span></td><td><span class="badge badge-orange">NEW</span></td><td><span class="badge badge-red">⚠️ Alert</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS TAB ── -->
+    <div id="tab-analytics" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-card-label">Total Orders</div><div class="stat-card-value">247</div><div class="stat-card-sub">All time</div></div>
+        <div class="stat-card green"><div class="stat-card-label">Total Revenue</div><div class="stat-card-value">₹38,240</div><div class="stat-card-sub">Today</div></div>
+        <div class="stat-card"><div class="stat-card-label">Avg Trust Score</div><div class="stat-card-value">89</div><div class="stat-card-sub">Across all orders</div></div>
+        <div class="stat-card red"><div class="stat-card-label">Fraud Prevented</div><div class="stat-card-value">2</div><div class="stat-card-sub">Ghost Order active</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📊 Revenue Trend (Last 7 Days)</div>
+          <div class="bar-chart" style="height:140px;">
+            <div class="bar-col"><div class="bar-val">₹12k</div><div class="bar-fill" style="height:50px;"></div><div class="bar-label">Mon</div></div>
+            <div class="bar-col"><div class="bar-val">₹18k</div><div class="bar-fill" style="height:75px;"></div><div class="bar-label">Tue</div></div>
+            <div class="bar-col"><div class="bar-val">₹15k</div><div class="bar-fill" style="height:62px;"></div><div class="bar-label">Wed</div></div>
+            <div class="bar-col"><div class="bar-val">₹22k</div><div class="bar-fill peak" style="height:92px;"></div><div class="bar-label">Thu</div></div>
+            <div class="bar-col"><div class="bar-val">₹28k</div><div class="bar-fill peak" style="height:116px;"></div><div class="bar-label">Fri</div></div>
+            <div class="bar-col"><div class="bar-val">₹32k</div><div class="bar-fill peak" style="height:133px;"></div><div class="bar-label">Sat</div></div>
+            <div class="bar-col"><div class="bar-val">₹38k</div><div class="bar-fill today" style="height:140px;"></div><div class="bar-label">Today</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🛡️ Fraud Summary</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;padding:12px;background:var(--green-light);border-radius:10px;">
+              <div><div style="font-size:13px;font-weight:700;color:var(--green-dark);">Ghost Orders Verified</div><div style="font-size:12px;color:var(--green-dark);opacity:0.8;">Legitimate pickups today</div></div>
+              <div style="font-size:26px;font-weight:800;color:var(--green-dark);">245</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:12px;background:var(--red-light);border-radius:10px;">
+              <div><div style="font-size:13px;font-weight:700;color:var(--red-dark);">Pattern Mismatches</div><div style="font-size:12px;color:var(--red-dark);opacity:0.8;">Blocked at collection</div></div>
+              <div style="font-size:26px;font-weight:800;color:var(--red-dark);">2</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:12px;background:var(--orange-light);border-radius:10px;">
+              <div><div style="font-size:13px;font-weight:700;color:var(--orange-dark);">Low Trust Score Orders</div><div style="font-size:12px;color:var(--orange-dark);opacity:0.8;">Score below 75</div></div>
+              <div style="font-size:26px;font-weight:800;color:var(--orange-dark);">3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FRAUD ALERTS TAB ── -->
+    <div id="tab-fraud" style="display:none;">
+      <div class="section-header">
+        <div style="font-size:13px;color:var(--muted);font-weight:600;">2 active alerts · Ghost Order Protection enabled</div>
+        <div class="live-dot"><div class="pulse"></div> Monitoring</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="stat-card red">
+          <div class="stat-card-label">Active Alerts</div>
+          <div class="stat-card-value">2</div>
+          <div class="stat-card-sub">Require review</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-card-label">Resolved Today</div>
+          <div class="stat-card-value">0</div>
+          <div class="stat-card-sub">No prior incidents</div>
+        </div>
+      </div>
+
+      <div class="fraud-panel" id="fraud-alerts-list">
+        <div class="fraud-panel-header">
+          <div class="fraud-panel-title">🚨 Active Fraud Alerts</div>
+          <span class="badge badge-red">2 unresolved</span>
+        </div>
+
+        <div class="fraud-item" id="fraud-QU2831">
+          <div class="fraud-icon danger">⚠️</div>
+          <div class="fraud-info">
+            <div class="fraud-title">Ghost Order Pattern Mismatch — #QU-2831</div>
+            <div class="fraud-desc">Customer Sam T. presented a pattern that did not match the active Ghost Order code at time of collection. Stall: Wok &amp; Roll · Trust Score: 61</div>
+            <div class="fraud-time">🕐 2:47 PM · Pune Food Carnival</div>
+          </div>
+          <div class="fraud-actions">
+            <button class="btn btn-danger btn-sm" onclick="flagFraud('QU2831')">Flag &amp; Block</button>
+            <button class="btn btn-outline btn-sm" onclick="dismissAlert('QU2831')">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="fraud-item" id="fraud-QU2819">
+          <div class="fraud-icon warn">🔄</div>
+          <div class="fraud-info">
+            <div class="fraud-title">Repeat Collection Attempt — #QU-2819</div>
+            <div class="fraud-desc">Same order ID presented for collection twice within 5 minutes from different devices. Possible screenshot share. Stall: Spice Route · Trust Score: 74</div>
+            <div class="fraud-time">🕐 2:31 PM · Pune Food Carnival</div>
+          </div>
+          <div class="fraud-actions">
+            <button class="btn btn-danger btn-sm" onclick="flagFraud('QU2819')">Flag &amp; Block</button>
+            <button class="btn btn-outline btn-sm" onclick="dismissAlert('QU2819')">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;" class="card">
+        <div class="card-title">📋 How Ghost Order Protection Works</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+          <div style="padding:14px;background:var(--lav50);border-radius:10px;">
+            <div style="font-size:20px;margin-bottom:8px;">🔐</div>
+            <div style="font-size:13px;font-weight:600;color:var(--lav700);margin-bottom:4px;">Animated Pattern</div>
+            <div style="font-size:12px;color:var(--muted);">Customer sees an animated Ghost Order code that refreshes every 30 seconds. Cannot be screenshotted.</div>
+          </div>
+          <div style="padding:14px;background:var(--lav50);border-radius:10px;">
+            <div style="font-size:20px;margin-bottom:8px;">🛡️</div>
+            <div style="font-size:13px;font-weight:600;color:var(--lav700);margin-bottom:4px;">Stall Verification</div>
+            <div style="font-size:12px;color:var(--muted);">Stall owner verifies the live pattern matches before handing over the order.</div>
+          </div>
+          <div style="padding:14px;background:var(--lav50);border-radius:10px;">
+            <div style="font-size:20px;margin-bottom:8px;">✅</div>
+            <div style="font-size:13px;font-weight:600;color:var(--lav700);margin-bottom:4px;">Auto-Invalidation</div>
+            <div style="font-size:12px;color:var(--muted);">Once marked Collected, the pattern self-destructs. No re-use possible.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── CREATE EVENT MODAL ── -->
+<div class="modal-overlay" id="modal-create-event">
+  <div class="modal">
+    <div class="modal-title">🎪 Create New Event</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" id="new-event-name" placeholder="e.g. Deccan Food Fiesta"></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="new-event-date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Venue</label><input class="form-input" id="new-event-venue" placeholder="e.g. FC Road, Pune"></div>
+      <div class="form-group"><label class="form-label">Max Stall Slots</label><input class="form-input" type="number" id="new-event-slots" placeholder="e.g. 20" min="1"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="new-event-desc" rows="2" placeholder="Brief event description..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-create-event')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCreateEvent()">Create Event →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD STALL MODAL ── -->
+<div class="modal-overlay" id="modal-add-stall">
+  <div class="modal">
+    <div class="modal-title">🏪 Add Stall</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Stall Name</label><input class="form-input" id="add-stall-name" placeholder="e.g. Chai Corner"></div>
+      <div class="form-group"><label class="form-label">Stall Number</label><input class="form-input" id="add-stall-num" placeholder="e.g. 15"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Owner Name</label><input class="form-input" id="add-stall-owner" placeholder="Owner's full name"></div>
+      <div class="form-group"><label class="form-label">Owner Phone</label><input class="form-input" id="add-stall-phone" placeholder="+91 98765 43210"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select class="form-input" id="add-stall-cat">
+        <option>North Indian</option><option>Fast Food</option><option>Desserts</option>
+        <option>Chinese</option><option>South Indian</option><option>Beverages</option><option>Other</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-stall')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddStall()">Add Stall →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT STALL MODAL ── -->
+<div class="modal-overlay" id="modal-edit-stall">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Stall</div>
+    <input type="hidden" id="edit-stall-id">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Stall Name</label><input class="form-input" id="edit-stall-name"></div>
+      <div class="form-group"><label class="form-label">Stall Number</label><input class="form-input" id="edit-stall-num"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Owner Name</label><input class="form-input" id="edit-stall-owner"></div>
+      <div class="form-group"><label class="form-label">Owner Phone</label><input class="form-input" id="edit-stall-phone"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select class="form-input" id="edit-stall-cat">
+        <option>North Indian</option><option>Fast Food</option><option>Desserts</option>
+        <option>Chinese</option><option>South Indian</option><option>Beverages</option><option>Other</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-edit-stall')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditStall()">Save Changes →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:380px;">
+    <div class="modal-title" id="confirm-title">Are you sure?</div>
+    <div id="confirm-body" style="font-size:14px;color:var(--muted);line-height:1.6;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// Set these from the URL params or localStorage on first load.
+// e.g. open as: index.html?api=https://backend.railway.app&shield=https://stallshield.railway.app
+(function bootstrap() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('api'))    localStorage.setItem('queueup_api', p.get('api'));
+  if (p.get('shield')) localStorage.setItem('queueup_shield', p.get('shield'));
+  if (p.get('token'))  localStorage.setItem('queueup_token', p.get('token'));
+})();
+
+const API_URL     = localStorage.getItem('queueup_api')    || 'http://localhost:3000';
+const SHIELD_URL  = localStorage.getItem('queueup_shield') || 'http://localhost:8000';
+let   AUTH_TOKEN  = localStorage.getItem('queueup_token')  || '';
+
+// ── AUTH HEADER ───────────────────────────────────────────────────────────────
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${AUTH_TOKEN}` };
+}
+
+// ── API HELPERS ───────────────────────────────────────────────────────────────
+async function apiFetch(url, opts = {}) {
+  try {
+    const r = await fetch(url, { ...opts, headers: authHeaders() });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.error || json.message || r.statusText);
+    return json.data ?? json;
+  } catch (e) {
+    console.error('[API]', url, e.message);
+    throw e;
+  }
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let activeEventId = null;
+let liveOrders    = [];
+let fraudCount    = 0;
+let pollTimer     = null;
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  if (!AUTH_TOKEN) showTokenPrompt();
+  else loadDashboard();
+});
+
+function showTokenPrompt() {
+  const token = window.prompt(
+    'Paste your QueueUp organiser JWT token.
+(Get it by logging in via the app or POST /api/auth/verify-otp)'
+  );
+  if (token) {
+    AUTH_TOKEN = token.trim();
+    localStorage.setItem('queueup_token', AUTH_TOKEN);
+    loadDashboard();
+  } else {
+    document.getElementById('page-title').textContent = 'No token — reload and paste your JWT';
+  }
+}
+
+async function loadDashboard() {
+  await Promise.allSettled([loadEvents(), loadFraudAlerts()]);
+  startLivePolling();
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────────
+async function loadEvents() {
+  try {
+    const events = await apiFetch(`${API_URL}/api/events`);
+    renderEvents(events);
+    renderEventCards(events);
+    updateStatCard('stat-events', events.length);
+
+    const live = events.filter(e => e.status === 'live');
+    if (live.length > 0) {
+      activeEventId = live[0].id;
+      await loadStalls(activeEventId);
+    }
+  } catch (e) { toast('Could not load events: ' + e.message, '⚠️'); }
+}
+
+function renderEventCards(events) {
+  const live     = events.filter(e => e.status === 'live').length;
+  const upcoming = events.filter(e => e.status === 'upcoming').length;
+  const container = document.getElementById('event-cards-row');
+  if (!container) return;
+  container.innerHTML = events.slice(0, 4).map(ev => `
+    <div class="event-card ${ev.status === 'live' ? 'event-card-live' : ''}" onclick="selectEvent('${ev.id}')">
+      <div class="event-card-badge ${ev.status === 'live' ? 'badge-green' : 'badge-orange'}">${ev.status.toUpperCase()}</div>
+      <div class="event-card-name">${ev.name}</div>
+      <div class="event-card-meta">${ev.location}</div>
+    </div>`).join('');
+}
+
+function renderEvents(events) {
+  const tbody = document.getElementById('events-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = events.map(ev => `
+    <tr>
+      <td><strong>${ev.name}</strong></td>
+      <td>${new Date(ev.start_time).toLocaleDateString('en-IN', {day:'numeric',month:'short'})}</td>
+      <td>${ev.location}</td>
+      <td>—</td>
+      <td><span class="badge ${ev.status==='live'?'badge-green':ev.status==='ended'?'badge-red':'badge-orange'}">${ev.status.toUpperCase()}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="selectEvent('${ev.id}')">View Stalls</button>
+        ${ev.status==='upcoming'?`<button class="btn btn-sm" onclick="endEvent('${ev.id}')">Go Live</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+async function selectEvent(eventId) {
+  activeEventId = eventId;
+  showTab('stalls');
+  await loadStalls(eventId);
+}
+
+// ── STALLS ────────────────────────────────────────────────────────────────────
+async function loadStalls(eventId) {
+  try {
+    const stalls = await apiFetch(`${API_URL}/api/stalls/event/${eventId}`);
+    renderStalls(stalls);
+    updateStatCard('stat-stalls', stalls.length);
+
+    // Load orders for all live stalls in parallel
+    const orderResults = await Promise.allSettled(
+      stalls.map(s => apiFetch(`${API_URL}/api/orders/stall/${s.id}`))
+    );
+    liveOrders = orderResults
+      .filter(r => r.status === 'fulfilled')
+      .flatMap(r => r.value);
+
+    updateStatCard('stat-orders', liveOrders.length);
+    renderOrders(liveOrders);
+  } catch (e) { toast('Could not load stalls: ' + e.message, '⚠️'); }
+}
+
+function renderStalls(stalls) {
+  const tbody = document.getElementById('stalls-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = stalls.map(s => `
+    <tr data-stall-id="${s.id}">
+      <td><strong>${s.name}</strong></td>
+      <td>${s.owner_id}</td>
+      <td>${s.category || '—'}</td>
+      <td><span class="badge ${s.is_active ? 'badge-green' : 'badge-red'}">${s.is_active ? 'OPEN' : 'CLOSED'}</span></td>
+      <td><button class="btn btn-sm btn-outline" onclick="viewStallOrders('${s.id}')">Orders</button></td>
+    </tr>`).join('');
+}
+
+async function viewStallOrders(stallId) {
+  try {
+    const orders = await apiFetch(`${API_URL}/api/orders/stall/${stallId}`);
+    renderOrders(orders);
+    showTab('orders');
+  } catch(e) { toast('Could not load orders', '⚠️'); }
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────────
+function renderOrders(orders) {
+  const tbody = document.getElementById('orders-table-body');
+  if (!tbody) return;
+
+  const statusColor = {
+    pending:'badge-orange', paid:'badge-orange', preparing:'badge-orange',
+    ready:'badge-green', collected:'badge-gray', cancelled:'badge-red'
+  };
+
+  tbody.innerHTML = orders.length === 0
+    ? '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">No active orders</td></tr>'
+    : orders.map(o => `
+    <tr data-status="${o.status}">
+      <td><strong>${o.order_number}</strong></td>
+      <td>₹${parseFloat(o.total_amount).toFixed(0)}</td>
+      <td><span class="badge ${statusColor[o.status]||'badge-gray'}">${o.status.toUpperCase()}</span></td>
+      <td>${new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td>
+      <td>
+        ${o.status==='preparing'?`<button class="btn btn-sm" onclick="markReady('${o.id}')">Mark Ready</button>`:''}
+        ${o.status==='paid'?`<button class="btn btn-sm" onclick="markPreparing('${o.id}')">Start Prep</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+async function markPreparing(orderId) {
+  try {
+    await apiFetch(`${API_URL}/api/orders/${orderId}/status`, {
+      method: 'PATCH', body: JSON.stringify({ status: 'preparing' })
+    });
+    toast('Order marked as preparing', '🍳');
+    if (activeEventId) await loadStalls(activeEventId);
+  } catch(e) { toast('Failed: ' + e.message, '❌'); }
+}
+
+async function markReady(orderId) {
+  try {
+    await apiFetch(`${API_URL}/api/orders/${orderId}/status`, {
+      method: 'PATCH', body: JSON.stringify({ status: 'ready' })
+    });
+    toast('Order marked as ready for collection', '✅');
+    if (activeEventId) await loadStalls(activeEventId);
+  } catch(e) { toast('Failed: ' + e.message, '❌'); }
+}
+
+// ── FRAUD ALERTS ──────────────────────────────────────────────────────────────
+async function loadFraudAlerts() {
+  try {
+    const data = await fetch(`${SHIELD_URL}/alerts?min_risk=40&limit=20`).then(r => r.json());
+    const alerts = data.alerts || [];
+    fraudCount = alerts.length;
+    updateStatCard('stat-fraud-count', fraudCount);
+    document.getElementById('fraud-nav-count').textContent  = fraudCount;
+    document.getElementById('fraud-nav-count').style.display = fraudCount > 0 ? '' : 'none';
+    renderFraudAlerts(alerts);
+  } catch(e) { console.warn('StallShield unavailable:', e.message); }
+}
+
+function renderFraudAlerts(alerts) {
+  const list = document.getElementById('fraud-alerts-list');
+  if (!list) return;
+  if (alerts.length === 0) {
+    list.innerHTML = `<div class="fraud-empty">
+      <div class="fraud-empty-icon">✅</div>
+      <div class="fraud-empty-text">All clear — no active alerts</div>
+      <div class="fraud-empty-sub">Ghost Order Protection is running smoothly</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = alerts.map(a => `
+    <div class="fraud-alert-card ${a.risk_level==='CRITICAL'||a.risk_level==='HIGH'?'fraud-card-high':''}" id="fraud-${a.tx_id}">
+      <div class="fraud-alert-header">
+        <span class="badge ${a.risk_level==='CRITICAL'?'badge-red':a.risk_level==='HIGH'?'badge-orange':'badge-gray'}">
+          ${a.risk_level} — ${a.risk_score}/100
+        </span>
+        <span style="font-size:12px;color:var(--muted)">${new Date(a.timestamp*1000).toLocaleTimeString('en-IN')}</span>
+      </div>
+      <div class="fraud-alert-body">
+        <div><strong>Order:</strong> ${a.tx_id}</div>
+        <div><strong>Stall:</strong> ${a.stall_name||a.stall_id||'—'}</div>
+        <div><strong>Flags:</strong> ${(a.flags||[]).join(', ')||'—'}</div>
+      </div>
+      <div class="fraud-actions">
+        <button class="btn btn-sm btn-outline" onclick="dismissAlert('${a.tx_id}')">Dismiss</button>
+        <button class="btn btn-sm" style="background:var(--red)" onclick="blockAlert('${a.tx_id}')">Block</button>
+      </div>
+    </div>`).join('');
+}
+
+function dismissAlert(id) {
+  document.getElementById('fraud-'+id)?.remove();
+  fraudCount = Math.max(0, fraudCount-1);
+  document.getElementById('stat-fraud-count').textContent = fraudCount;
+  document.getElementById('fraud-nav-count').textContent  = fraudCount;
+  if (fraudCount === 0) document.getElementById('fraud-nav-count').style.display='none';
+  toast('Alert dismissed', '✅');
+}
+
+function blockAlert(id) {
+  const el = document.getElementById('fraud-'+id);
+  if (el) { el.style.opacity='0.5'; el.style.pointerEvents='none'; }
+  dismissAlert(id);
+  toast('Order flagged and customer blocked', '🚫');
+}
+
+// ── LIVE POLLING ──────────────────────────────────────────────────────────────
+function startLivePolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (activeEventId) await loadStalls(activeEventId);
+    await loadFraudAlerts();
+  }, 15000); // refresh every 15 s
+}
+
+// ── STAT CARD HELPER ──────────────────────────────────────────────────────────
+function updateStatCard(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+// ── TAB NAVIGATION ────────────────────────────────────────────────────────────
+function showTab(name, el) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display='none');
+  const tab = document.getElementById('tab-'+name);
+  if (tab) tab.style.display='block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    const navEl = document.querySelector(`.nav-item[onclick*="'${name}'"]`);
+    if (navEl) navEl.classList.add('active');
+  }
+  const titles = {
+    overview:'Overview', events:'Events', stalls:'Stall Management',
+    orders:'Live Orders', analytics:'Analytics', fraud:'Fraud Alerts'
+  };
+  document.getElementById('page-title').textContent = titles[name] || name;
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id)?.classList.add('open'); }
+function closeModal(id){ document.getElementById(id)?.classList.remove('open'); }
+function openCreateEvent(){ openModal('modal-create-event'); }
+function openAddStall(){ openModal('modal-add-stall'); }
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+});
+
+// ── CREATE EVENT ──────────────────────────────────────────────────────────────
+async function submitCreateEvent() {
+  const name     = document.getElementById('new-event-name')?.value?.trim();
+  const location = document.getElementById('new-event-location')?.value?.trim();
+  const start    = document.getElementById('new-event-start')?.value;
+  const end      = document.getElementById('new-event-end')?.value;
+  if (!name || !location || !start || !end) { toast('All fields are required', '⚠️'); return; }
+  try {
+    await apiFetch(`${API_URL}/api/events`, {
+      method: 'POST',
+      body: JSON.stringify({ name, location, start_time: start, end_time: end })
+    });
+    closeModal('modal-create-event');
+    toast(`Event "${name}" created!`, '🎪');
+    await loadEvents();
+  } catch(e) { toast('Failed: ' + e.message, '❌'); }
+}
+
+// ── FILTER ORDERS ─────────────────────────────────────────────────────────────
+function filterOrders(btn, status) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#orders-table-body tr').forEach(row => {
+    row.style.display = (status==='all' || row.dataset.status===status) ? '' : 'none';
+  });
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.innerHTML = icon + ' ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
